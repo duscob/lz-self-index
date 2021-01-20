@@ -202,3 +202,18 @@ target_link_libraries(test-lz-index divsufsort64)
 
 #target_link_libraries(lzi_rlcsa divsufsort64)
 
+
+
+#TODO Verify these compilation flags
+set(CMAKE_CXX_FLAGS_DEBUG "-O0 -ggdb -g")
+set(CMAKE_CXX_FLAGS_RELEASE "-Ofast -fstrict-aliasing -DNDEBUG -march=native -fopenmp")
+set(CMAKE_CXX_FLAGS_RELWITHDEBINFO "-g -ggdb -Ofast -fstrict-aliasing -march=native")
+
+find_library(GFLAGS_LIB gflags REQUIRED)
+find_package(Threads)
+
+add_executable(bm_build_items bench/bm_build_items.cpp ${SOURCE_FILES})
+target_link_libraries(bm_build_items "${GFLAGS_LIB};benchmark;${LIBS};sdsl;divsufsort;divsufsort64;")
+
+add_executable(bm_locate bench/bm_locate.cpp ${SOURCE_FILES})
+target_link_libraries(bm_locate "${GFLAGS_LIB};benchmark;${LIBS};sdsl;divsufsort;divsufsort64;")

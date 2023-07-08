@@ -2,9 +2,12 @@
 // Created by Dustin Cobas <dustin.cobas@gmail.com> on 1/18/21.
 //
 
+#include <string>
+#include <vector>
 #include <iostream>
 #include <fstream>
 #include <sys/stat.h>
+#include <memory>
 
 #include <gflags/gflags.h>
 
@@ -147,8 +150,8 @@ int main(int argc, char **argv) {
   }
 
   // Indexes
-  std::string lz_idx_fn = "idx.lzi";
-  std::string lze_idx_fn = "idx.lzei";
+  std::string lz_idx_fn = "lzi_" + FLAGS_data_name;
+  std::string lze_idx_fn = "lzei_" + FLAGS_data_name;
 
   std::string lzi_path = FLAGS_data_dir + "/" + lz_idx_fn;
   std::string lzei_path = FLAGS_data_dir + "/" + lze_idx_fn;
@@ -156,9 +159,9 @@ int main(int argc, char **argv) {
   FILE *lzi_fd = fopen((FLAGS_data_dir + "/" + lz_idx_fn).c_str(), "r");
   FILE *lzei_fd = fopen((FLAGS_data_dir + "/" + lze_idx_fn).c_str(), "r");
 
-  std::vector<std::pair<const char *, lz77index::static_selfindex *>> indexes = {
-      {"lz-index", lz77index::static_selfindex_lz77::load(lzi_fd)},
-      {"lze-index", lz77index::static_selfindex_lzend::load(lzei_fd)},
+  std::vector<std::pair<const char *, std::shared_ptr<lz77index::static_selfindex>>> indexes = {
+      {"lz-index", std::shared_ptr<lz77index::static_selfindex>(lz77index::static_selfindex_lz77::load(lzi_fd))},
+      {"lze-index", std::shared_ptr<lz77index::static_selfindex>(lz77index::static_selfindex_lzend::load(lzei_fd))},
   };
 
   auto coll_size = filesize(FLAGS_data_dir + "/" + FLAGS_data_name);

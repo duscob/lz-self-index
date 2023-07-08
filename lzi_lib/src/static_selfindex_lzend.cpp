@@ -486,7 +486,7 @@ static_selfindex_lzend::static_selfindex_lzend(){
         rev_ids=NULL;
         rev_ids_bits=0;
         sst_ids=NULL;
-        sst_ids_bits=NULL;
+        sst_ids_bits=0;
         range=0;
         perm = NULL;
         wt_depth = NULL;

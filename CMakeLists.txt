@@ -1,65 +1,44 @@
-cmake_minimum_required(VERSION 3.7)
-project(test-lz-index)
+cmake_minimum_required(VERSION 3.10)
 
-set(CMAKE_CXX_STANDARD 14)
+#Project Information
+project(lz-index)
 
+# Location of internal cmake modules
 set(CMAKE_MODULE_PATH
         ${CMAKE_MODULE_PATH}
         ${PROJECT_SOURCE_DIR}/cmake)
 
 # Guard against in-source builds and bad build-type strings
-#
 include(ConfigSafeGuards)
 
 
+#Global Setup
+set(CMAKE_CXX_STANDARD 14)
 
-#Testing
-include(CTest)
-#set(LIBS string_dictionaries)
+#TODO Verify these compilation flags
+set(CMAKE_CXX_FLAGS_DEBUG "-O0 -ggdb -g")
+set(CMAKE_CXX_FLAGS_RELEASE "-Ofast -fstrict-aliasing -DNDEBUG -march=native -fopenmp")
+set(CMAKE_CXX_FLAGS_RELWITHDEBINFO "-g -ggdb -Ofast -fstrict-aliasing -march=native")
 
-find_package(Threads REQUIRED)
-find_package(GTest)
 
-if (GTEST_FOUND)
-    set(LIBS ${LIBS} GTest::Main)
-else ()
+# Set common include folder for module
+set(COMMON_INCLUDES
+        ${PROJECT_SOURCE_DIR}/include
+        ${CMAKE_INSTALL_PREFIX}/include
+        ${CMAKE_PREFIX_PATH}/include)
+include_directories(${COMMON_INCLUDES})
 
-    if (CMAKE_COMPILER_IS_GNUCXX)
-        add_definitions(-Wall -ansi -Wno-deprecated -pthread)
-    endif ()
 
-    if (MSVC)
-        #vc 2012 fix for vararg templates
-        set(MSVC_COMPILER_DEFS "-D_VARIADIC_MAX=10")
-    endif ()
-
-    include(ConfigGTest)
-    set(LIBS ${LIBS} gtest gtest_main)
+# Setup dependencies
+find_library(DIVSUFSORT_LIB divsufsort)
+if (NOT DIVSUFSORT_LIB)
+    include(ConfigDivsufsort)
+    set(DIVSUFSORT_LIB divsufsort)
 endif ()
+list(APPEND LIBS ${DIVSUFSORT_LIB})
 
 
-
-
-#Benchmark
-# If you want to self-test benchmark lib too, turn me ON
-#
-set(BENCHMARK_ENABLE_TESTING OFF)
-
-# Configure google micro benchmark
-#
-
-# c++11 is required
-#
-if ((CMAKE_CXX_COMPILER_ID MATCHES GNU) OR (CMAKE_CXX_COMPILER_ID MATCHES Clang))
-    set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -std=c++11")
-    #    set(CMAKE_CXX_FLAGS_DEBUG "-O0 -g3")
-    #    set(CMAKE_CXX_FLAGS_RELEASE "-O3 -DNDEBUG")
-endif ()
-
-include(ConfigGBench)
-
-include_directories(~/include)
-
+# Build targets
 set(SOURCE_FILES
 
         lzi_lib/src/basics.h
@@ -152,20 +131,27 @@ set(SOURCE_FILES
         )
 
 
-link_directories(~/lib)
+# Benchmarks
+set(benchmark_LIBS ${LIBS})
+
+find_package(benchmark 1.6)
+if (NOT benchmark_FOUND)
+    include(ConfigGBench)
+endif ()
+list(APPEND benchmark_LIBS benchmark::benchmark benchmark::benchmark_main)
 
 option(USE_MEM_MONITOR "Enter mem-monitor mode" OFF)
-option(USE_LZEND "using lz parsing" OFF)
-
 if (USE_MEM_MONITOR STREQUAL ON)
     add_definitions(-DMEM_MONITOR)
-endif()
+endif ()
 
+option(USE_LZEND "using lz parsing" OFF)
 if (USE_LZEND STREQUAL ON)
     add_definitions(-DLZEND)
-endif()
+endif ()
 
 add_executable(test-lz-index main.cpp ${SOURCE_FILES})
+target_link_libraries(test-lz-index ${benchmark_LIBS})
 
 #add_executable(lzi_locate locate.cpp ${SOURCE_FILES})
 #add_executable(lzi_display display.cpp ${SOURCE_FILES} bench/locate_pattern_len.cpp bench/display_pattern_len.cpp)
@@ -173,32 +159,30 @@ add_executable(test-lz-index main.cpp ${SOURCE_FILES})
 
 include(internal_utils)
 
-cxx_executable_with_flags(display "" "${LIBS};benchmark;sdsl;cds;divsufsort;divsufsort64;" bench/display.cpp ${SOURCE_FILES})
-cxx_executable_with_flags(locate "" "${LIBS};benchmark;sdsl;cds;divsufsort;divsufsort64;" bench/locate.cpp ${SOURCE_FILES})
-cxx_executable_with_flags(locate_pattern_len "" "${LIBS};benchmark;sdsl;cds;divsufsort;divsufsort64;" bench/bench_locate.cpp ${SOURCE_FILES})
-cxx_executable_with_flags(display_pattern_len "" "${LIBS};benchmark;sdsl;cds;divsufsort;divsufsort64;" bench/bench_display.cpp ${SOURCE_FILES})
+cxx_executable_with_flags(display "" "${benchmark_LIBS}" bench/display.cpp ${SOURCE_FILES})
+cxx_executable_with_flags(locate "" "${benchmark_LIBS}" bench/locate.cpp ${SOURCE_FILES})
+cxx_executable_with_flags(locate_pattern_len "" "${benchmark_LIBS}" bench/bench_locate.cpp ${SOURCE_FILES})
+cxx_executable_with_flags(display_pattern_len "" "${benchmark_LIBS}" bench/bench_display.cpp ${SOURCE_FILES})
 
-
-#
 #add_definitions(-DMEM-MONITOR)
 #add_executable(test-lz-index-mem main.cpp ${SOURCE_FILES})
-target_link_libraries(test-lz-index benchmark)
-target_link_libraries(test-lz-index cds)
-target_link_libraries(test-lz-index divsufsort)
-target_link_libraries(test-lz-index divsufsort64)
-#
-#
-#
-
-
-
 
 #target_link_libraries(lzi_locate cds)
 #target_link_libraries(lzi_locate divsufsort)
-
 
 #target_link_libraries(lzi_display cds)
 #target_link_libraries(lzi_display divsufsort)
 
 #target_link_libraries(lzi_rlcsa divsufsort64)
 
+
+find_library(GFLAGS_LIB gflags REQUIRED)
+list(APPEND benchmark_LIBS ${GFLAGS_LIB})
+find_package(Threads)
+list(APPEND benchmark_LIBS ${CMAKE_THREAD_LIBS_INIT})
+
+add_executable(bm_build_items bench/bm_build_items.cpp ${SOURCE_FILES})
+target_link_libraries(bm_build_items "${benchmark_LIBS}")
+
+add_executable(bm_locate bench/bm_locate.cpp ${SOURCE_FILES})
+target_link_libraries(bm_locate "${benchmark_LIBS}")

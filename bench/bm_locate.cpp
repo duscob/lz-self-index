@@ -46,19 +46,13 @@ auto BM_QueryLocate = [](benchmark::State &t_state, const auto &t_idx, const aut
   for (auto _ : t_state) {
     total_occs = 0;
     for (const auto &pattern: t_patterns) {
-      auto m = pattern.size();
-      unsigned char *pat = new unsigned char[m + 1];
-      strncpy((char *) pat, pattern.c_str(), m);
-      pat[m] = '\0';
-
       uint n_occs = 0;
-      auto occs = t_idx.second->locate(pat, m, &n_occs);
+      auto occs = t_idx.second->locate((unsigned char *)pattern.c_str(), pattern.size(), &n_occs);
 
       if (occs != nullptr) {
         total_occs += occs->size();
         delete occs;
       }
-      delete[] pat;
     }
   }
 
@@ -86,14 +80,9 @@ auto BM_PrintQueryLocate = [](
     std::ofstream out(output_filename);
     total_occs = 0;
     for (const auto &pattern: t_patterns) {
-      auto m = pattern.size();
-      unsigned char *pat = new unsigned char[m + 1];
-      strncpy((char *) pat, pattern.c_str(), m);
-      pat[m] = '\0';
-
-      out << pat << std::endl;
+      out << pattern << std::endl;
       uint n_occs = 0;
-      auto occs = t_idx.second->locate(pat, m, &n_occs);
+      auto occs = t_idx.second->locate((unsigned char *)pattern.c_str(), pattern.size(), &n_occs);
 
       if (occs != nullptr) {
         total_occs += occs->size();

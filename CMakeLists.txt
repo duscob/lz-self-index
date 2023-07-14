@@ -175,6 +175,7 @@ cxx_executable_with_flags(display_pattern_len "" "${benchmark_LIBS}" bench/bench
 
 #target_link_libraries(lzi_rlcsa divsufsort64)
 
+include(ConfigSRIBenchmark)
 
 find_library(GFLAGS_LIB gflags REQUIRED)
 list(APPEND benchmark_LIBS ${GFLAGS_LIB})

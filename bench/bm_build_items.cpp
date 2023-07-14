@@ -84,11 +84,11 @@ int main(int argc, char **argv) {
   unsigned char ss = 0;
 
   if (!file_exists(lz_idx_fn)) {
-    benchmark::RegisterBenchmark("BuildLZIndex", BM_BuildLZIndex, data_path, br, bs, ss, lz_idx_fn);
+    benchmark::RegisterBenchmark("LZ-Index", BM_BuildLZIndex, data_path, br, bs, ss, lz_idx_fn);
   }
 
   if (!file_exists(lze_idx_fn)) {
-    benchmark::RegisterBenchmark("BuildLZEndIndex", BM_BuildLZEndIndex, data_path, br, bs, ss, lze_idx_fn);
+    benchmark::RegisterBenchmark("LZE-Index", BM_BuildLZEndIndex, data_path, br, bs, ss, lze_idx_fn);
   }
 
   benchmark::Initialize(&argc, argv);

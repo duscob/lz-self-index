@@ -13,7 +13,7 @@ include(ConfigSafeGuards)
 
 
 #Global Setup
-set(CMAKE_CXX_STANDARD 14)
+set(CMAKE_CXX_STANDARD 17)
 
 #TODO Verify these compilation flags
 set(CMAKE_CXX_FLAGS_DEBUG "-O0 -ggdb -g")
@@ -134,9 +134,8 @@ set(SOURCE_FILES
 # Benchmarks
 set(benchmark_LIBS ${LIBS})
 
-find_package(benchmark 1.6)
-if (NOT benchmark_FOUND)
-    include(ConfigGBench)
+if (NOT TARGET benchmark)
+    include(ConfigGBenchmark)
 endif ()
 list(APPEND benchmark_LIBS benchmark::benchmark benchmark::benchmark_main)
 
@@ -175,10 +174,13 @@ cxx_executable_with_flags(display_pattern_len "" "${benchmark_LIBS}" bench/bench
 
 #target_link_libraries(lzi_rlcsa divsufsort64)
 
+include(ConfigSDSL)
 include(ConfigSRIBenchmark)
 
-find_library(GFLAGS_LIB gflags REQUIRED)
-list(APPEND benchmark_LIBS ${GFLAGS_LIB})
+if (NOT TARGET gflags)
+    include(ConfigGFlags)
+endif ()
+list(APPEND benchmark_LIBS gflags::gflags)
 find_package(Threads)
 list(APPEND benchmark_LIBS ${CMAKE_THREAD_LIBS_INIT})
 

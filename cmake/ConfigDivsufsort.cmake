@@ -9,6 +9,7 @@ ExternalProject_Add(
         UPDATE_DISCONNECTED ON
         CMAKE_ARGS
         -DCMAKE_INSTALL_PREFIX=${CMAKE_INSTALL_PREFIX}
+        -DCMAKE_POLICY_VERSION_MINIMUM=3.5
         CMAKE_CACHE_ARGS
         -DBUILD_DIVSUFSORT64:BOOL=ON
         BUILD_COMMAND cmake --build <BINARY_DIR> --target divsufsort

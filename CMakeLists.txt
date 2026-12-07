@@ -134,9 +134,8 @@ set(SOURCE_FILES
 # Benchmarks
 set(benchmark_LIBS ${LIBS})
 
-find_package(benchmark 1.6)
-if (NOT benchmark_FOUND)
-    include(ConfigGBench)
+if (NOT TARGET benchmark)
+    include(ConfigGBenchmark)
 endif ()
 list(APPEND benchmark_LIBS benchmark::benchmark benchmark::benchmark_main)
 

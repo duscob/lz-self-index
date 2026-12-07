@@ -176,8 +176,10 @@ cxx_executable_with_flags(display_pattern_len "" "${benchmark_LIBS}" bench/bench
 
 include(ConfigSRIBenchmark)
 
-find_library(GFLAGS_LIB gflags REQUIRED)
-list(APPEND benchmark_LIBS ${GFLAGS_LIB})
+if (NOT TARGET gflags)
+    include(ConfigGFlags)
+endif ()
+list(APPEND benchmark_LIBS gflags::gflags)
 find_package(Threads)
 list(APPEND benchmark_LIBS ${CMAKE_THREAD_LIBS_INIT})
 
